@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Gastronomia Amazônica • Dark Glass Vibrante</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --glass-bg: rgba(12, 12, 18, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.20);
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.50);
+            --accent: #ff6b6b;
+            --accent2: #feca57;
+            --accent3: #48dbfb;
+            --correct: #2ecc71;
+            --wrong: #e74c3c;
+            --text-light: #ffffff;
+            --text-muted: #d0d0d0;
+            --transition: 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --font: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-family: var(--font);
+            background: url('https://images.unsplash.com/photo-1541701494587-cb58502866ab?auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed;
+            background-size: cover;
+            position: relative;
+            overflow-x: hidden;
+            color: var(--text-light);
+        }
+
+        /* Fundo com partículas animadas */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: -1;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(15, 10, 30, 0.85) 0%, rgba(0, 0, 0, 0.65) 100%);
+            z-index: -1;
+            animation: bgShift 20s infinite alternate;
+        }
+
+        @keyframes bgShift {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(15deg); }
+        }
+
+        .quiz-container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(40px) saturate(180%);
+            -webkit-backdrop-filter: blur(40px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            box-shadow: var(--glass-shadow);
+            padding: 35px;
+            transition: var(--transition);
+            animation: slideIn 0.6s ease;
+            position: relative;
+            overflow: hidden;
+            max-height: 90vh;
+            overflow-y: auto;
+            z-index: 1;
+        }
+
+        .quiz-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,107,107,0.15) 0%, transparent 60%);
+            animation: glow 8s infinite alternate;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes glow {
+            0% { transform: translate(0, 0); opacity: 0.8; }
+            50% { transform: translate(5%, 5%); opacity: 1; }
+            100% { transform: translate(-5%, -5%); opacity: 0.7; }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-12px); }
+            50% { transform: translateX(12px); }
+            75% { transform: translateX(-8px); }
+            100% { transform: translateX(0); }
+        }
+
+        @keyframes popCorrect {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); box-shadow: 0 0 30px rgba(46, 204, 113, 0.6); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255,107,107,0.5); }
+            70% { box-shadow: 0 0 0 20px rgba(255,107,107,0); }
+            100% { box-shadow: 0 0 0 0 rgba(255,107,107,0); }
+        }
+
+        .quiz-container > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .quiz-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .quiz-header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #ff6b6b, #feca57, #48dbfb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s infinite alternate;
+        }
+
+        @keyframes gradientShift {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(30deg); }
+        }
+
+        .quiz-header p {
+            font-size: 1.05rem;
+            color: var(--text-muted);
+            font-weight: 300;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 36px;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #ff6b6b, #feca57);
+            color: #1a1a1a;
+            font-weight: 700;
+            letter-spacing: 1px;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            text-transform: uppercase;
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+            transition: var(--transition);
+            margin-top: 15px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(255, 107, 107, 0.6);
+            background: linear-gradient(135deg, #feca57, #ff6b6b);
+        }
+
+        .btn:active {
+            transform: translateY(0) scale(0.98);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid rgba(255, 107, 107, 0.6);
+            color: #ff6b6b;
+            box-shadow: none;
+            margin-top: 10px;
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 107, 107, 0.15);
+            box-shadow: 0 4px 15px rgba(255,107,107,0.3);
+            transform: translateY(-2px);
+        }
+
+        .input-group {
+            margin: 20px 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: var(--transition);
+            font-family: var(--font);
+        }
+
+        .input-group input:focus {
+            border-color: #ff6b6b;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 0 3px rgba(255,107,107,0.25);
+        }
+
+        .input-group input::placeholder {
+            color: rgba(255,255,255,0.4);
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 10px;
+            margin-bottom: 25px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #ff6b6b);
+            background-size: 300% 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            animation: progressAnimation 2s linear infinite;
+        }
+
+        @keyframes progressAnimation {
+            0% { background-position: 0% 0; }
+            100% { background-position: 300% 0; }
+        }
+
+        .question-number {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #ff6b6b;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 15px 18px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: left;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(5px);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .option.selected {
+            background: rgba(255, 107, 107, 0.20);
+            border-color: #ff6b6b;
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(255,107,107,0.3);
+        }
+
+        .option.correct {
+            background: rgba(46, 204, 113, 0.28);
+            border-color: #2ecc71;
+            color: #fff;
+            animation: popCorrect 0.5s ease;
+        }
+
+        .option.wrong {
+            background: rgba(231, 76, 60, 0.28);
+            border-color: #e74c3c;
+            color: #fff;
+            animation: shake 0.5s ease;
+        }
+
+        .option.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .streak-container {
+            text-align: center;
+            margin: 18px 0;
+            font-size: 1rem;
+        }
+
+        .streak-container span {
+            font-weight: 700;
+            color: #feca57;
+            font-size: 1.2rem;
+        }
+
+        .ranking-table {
+            width: 100%;
+            margin: 20px 0;
+            border-collapse: collapse;
+        }
+
+        .ranking-table th {
+            text-align: left;
+            padding: 10px 8px;
+            font-size: 0.85rem;
+            color: #ff6b6b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .ranking-table td {
+            padding: 12px 8px;
+            font-size: 0.95rem;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            color: var(--text-muted);
+        }
+
+        .ranking-table tr:first-child td {
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .score-circle {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #feca57;
+            box-shadow: 0 0 40px rgba(254,202,87,0.4);
+            transition: all 0.5s ease;
+            animation: pulse 2s infinite;
+        }
+
+        .score-circle.high {
+            color: #2ecc71;
+            box-shadow: 0 0 40px rgba(46,204,113,0.6);
+            animation: none;
+        }
+
+        .result-text {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .average-text {
+            font-size: 0.95rem;
+            margin-top: 12px;
+            color: #ccc;
+            font-style: italic;
+            text-align: center;
+        }
+
+        .ranking-section {
+            margin-top: 25px;
+            text-align: left;
+        }
+
+        .ranking-section h3 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #feca57;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Confetti overlay */
+        .confetti-piece {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            z-index: 999;
+            pointer-events: none;
+            border-radius: 2px;
+            animation: confettiFall 2s ease-out forwards;
+        }
+
+        @media (max-width: 600px) {
+            .quiz-container {
+                padding: 20px;
+                border-radius: 20px;
+            }
+            .quiz-header h1 {
+                font-size: 1.8rem;
+            }
+            .question-text {
+                font-size: 1.1rem;
+            }
+            .option {
+                padding: 12px 14px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Canvas para partículas -->
+    <canvas id="particles-canvas"></canvas>
+
+    <div class="quiz-container">
+        <div class="quiz-header">
+            <h1>🍃 Quiz Gastronomia Amazônica</h1>
+            <p>Teste seus conhecimentos sobre os sabores do Norte do Brasil!</p>
+        </div>
+
+        <!-- TELA: NOME -->
+        <div class="screen active" id="name-screen">
+            <p style="text-align:center; margin-bottom:20px; font-size:1rem; color:var(--text-muted);">
+                Digite seu nome para entrar no ranking
+            </p>
+            <div class="input-group">
+                <label for="player-name">Seu nome</label>
+                <input type="text" id="player-name" placeholder="Ex: Maria Silva" maxlength="30">
+            </div>
+            <button class="btn" id="name-submit">Continuar</button>
+        </div>
+
+        <!-- TELA: MENU PRINCIPAL -->
+        <div class="screen" id="menu-screen">
+            <p style="text-align:center; margin-bottom:20px; font-size:1.1rem; color:var(--text-muted);">
+                Olá, <span id="greeting-name" style="color:#ff6b6b; font-weight:700;"></span>!
+            </p>
+            <p style="text-align:center; margin-bottom:15px; font-size:1rem; color:var(--text-muted);">
+                15 perguntas • 5 opções cada • Ordem aleatória
+            </p>
+            <button class="btn" id="start-btn">Iniciar Quiz</button>
+            <button class="btn btn-outline" id="show-ranking-btn">Ver Ranking</button>
+        </div>
+
+        <!-- TELA: QUIZ -->
+        <div class="screen" id="quiz-screen">
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar" style="width: 0%;"></div>
+            </div>
+            <div class="question-number" id="question-number">Pergunta 1 de 15</div>
+            <div class="question-text" id="question-text"></div>
+            <div class="options-container" id="options-container"></div>
+            <div class="streak-container">
+                🔥 Sequência: <span id="streak-count">0</span> acertos seguidos
+            </div>
+            <button class="btn" id="next-btn" style="display:none;">Próxima</button>
+        </div>
+
+        <!-- TELA: RESULTADO -->
+        <div class="screen" id="result-screen">
+            <div class="score-circle" id="score-circle">0%</div>
+            <h2 style="text-align:center; margin-bottom:10px;">Resultado</h2>
+            <p class="result-text" id="score-text"></p>
+            <p class="average-text" id="average-text"></p>
+            
+            <div class="ranking-section">
+                <h3>🏆 Ranking Global</h3>
+                <table class="ranking-table" id="ranking-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Nome</th>
+                            <th>Acertos</th>
+                            <th>%</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ranking-body"></tbody>
+                </table>
+            </div>
+            
+            <button class="btn" id="restart-btn">Refazer Quiz</button>
+            <button class="btn btn-outline" id="back-menu-btn">Voltar ao Menu</button>
+        </div>
+    </div>
+
+    <script>
+        // ========== BANCO DE PERGUNTAS (15) ==========
+        const questions = [
+            { question: "Qual é o ingrediente principal do tucupi?", options: ["Mandioca brava", "Milho", "Arroz", "Feijão", "Batata"], answer: 0 },
+            { question: "O que causa a sensação de dormência ao comer jambu?", options: ["Espilantol", "Cafeína", "Capsaicina", "Ácido cítrico", "Glutamato"], answer: 0 },
+            { question: "Qual peixe é conhecido como 'gigante dos rios' na Amazônia?", options: ["Pirarucu", "Tilápia", "Salmão", "Bacalhau", "Sardinha"], answer: 0 },
+            { question: "O que é moquém?", options: ["Técnica de defumar alimentos", "Um tipo de peixe", "Uma fruta", "Um utensílio de cozinha", "Uma dança típica"], answer: 0 },
+            { question: "Qual fruta amazônica é usada para produzir o 'cupulate'?", options: ["Cupuaçu", "Açaí", "Bacuri", "Graviola", "Taperebá"], answer: 0 },
+            { question: "No Pará, como o açaí é tradicionalmente consumido?", options: ["Salgado com farinha e peixe", "Doce com granola", "Batido com banana", "Como sorvete", "Em suco com açúcar"], answer: 0 },
+            { question: "Qual prato é chamado de 'feijoada paraense'?", options: ["Maniçoba", "Tacacá", "Pato no tucupi", "Vatapá", "Moqueca"], answer: 0 },
+            { question: "O que é tucupi?", options: ["Caldo extraído da mandioca brava", "Suco de cupuaçu", "Farinha de milho", "Molho de pimenta", "Óleo de peixe"], answer: 0 },
+            { question: "Qual evento religioso está associado ao almoço com pato no tucupi e maniçoba?", options: ["Círio de Nazaré", "Carnaval", "Festa Junina", "Natal", "Páscoa"], answer: 0 },
+            { question: "O que é a 'chicória-do-pará'?", options: ["Erva aromática usada no tacacá e pato no tucupi", "Um tipo de peixe", "Uma dança", "Um instrumento musical", "Uma fruta"], answer: 0 },
+            { question: "Qual é a base da farinha de mandioca?", options: ["Mandioca", "Milho", "Trigo", "Arroz", "Batata"], answer: 0 },
+            { question: "O que é 'tacacá'?", options: ["Sopa quente com tucupi, goma e jambu", "Bolo de mandioca", "Peixe assado", "Doce de cupuaçu", "Suco de açaí"], answer: 0 },
+            { question: "O vatapá paraense é mais líquido do que o baiano e geralmente acompanha qual prato?", options: ["Pato no tucupi", "Tacacá", "Maniçoba", "Peixe frito", "Açaí"], answer: 0 },
+            { question: "Qual é o conceito de 'cozinhar com a floresta em pé'?", options: ["Usar recursos naturais de forma sustentável", "Cozinhar ao ar livre", "Utilizar apenas lenha", "Não usar panelas", "Plantar árvores na cozinha"], answer: 0 },
+            { question: "Qual é a principal característica da culinária amazônica?", options: ["Harmonia entre rio, floresta e homem", "Uso exclusivo de carne bovina", "Técnicas europeias", "Ausência de temperos", "Pratos sempre doces"], answer: 0 }
+        ];
+
+        // ========== ESTADO ==========
+        let playerName = '';
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let streak = 0;
+        let maxStreak = 0;
+        let selectedOption = null;
+
+        // Elementos
+        const nameScreen = document.getElementById('name-screen');
+        const menuScreen = document.getElementById('menu-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const playerNameInput = document.getElementById('player-name');
+        const nameSubmitBtn = document.getElementById('name-submit');
+        const greetingName = document.getElementById('greeting-name');
+        const startBtn = document.getElementById('start-btn');
+        const showRankingBtn = document.getElementById('show-ranking-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const backMenuBtn = document.getElementById('back-menu-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const questionNumber = document.getElementById('question-number');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const streakCount = document.getElementById('streak-count');
+        const scoreCircle = document.getElementById('score-circle');
+        const scoreText = document.getElementById('score-text');
+        const averageText = document.getElementById('average-text');
+        const rankingBody = document.getElementById('ranking-body');
+
+        // ========== PARTÍCULAS DE FUNDO ==========
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function createParticle() {
+            return {
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                size: Math.random() * 3 + 1,
+                speedX: (Math.random() - 0.5) * 0.5,
+                speedY: (Math.random() - 0.5) * 0.5,
+                opacity: Math.random() * 0.5 + 0.2,
+                color: Math.random() > 0.5 ? '#ff6b6b' : '#feca57'
+            };
+        }
+
+        for (let i = 0; i < 80; i++) {
+            particles.push(createParticle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            particles.forEach((p, index) => {
+                p.x += p.speedX;
+                p.y += p.speedY;
+                
+                if (p.x < 0 || p.x > canvas.width) p.speedX *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.speedY *= -1;
+                
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 107, 107, ${p.opacity})`;
+                ctx.fill();
+            });
+            
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // ========== CONFETE ==========
+        function spawnConfetti() {
+            const colors = ['#ff6b6b', '#feca57', '#48dbfb', '#2ecc71', '#e74c3c', '#9b59b6'];
+            for (let i = 0; i < 30; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti-piece');
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.top = '-10px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.width = Math.random() * 8 + 4 + 'px';
+                confetti.style.height = Math.random() * 8 + 4 + 'px';
+                confetti.style.animationDuration = (Math.random() * 2 + 1) + 's';
+                confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 3000);
+            }
+        }
+
+        // ========== FUNÇÕES ==========
+        function showScreen(screen) {
+            [nameScreen, menuScreen, quizScreen, resultScreen].forEach(s => s.classList.remove('active'));
+            screen.classList.add('active');
+        }
+
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function getRanking() {
+            const data = JSON.parse(localStorage.getItem('quizRanking')) || [];
+            return data.sort((a, b) => b.percentage - a.percentage);
+        }
+
+        function saveRanking(name, score, total, percentage) {
+            const data = getRanking();
+            data.push({
+                name: name,
+                score: score,
+                total: total,
+                percentage: percentage,
+                timestamp: new Date().toISOString()
+            });
+            const sorted = data.sort((a, b) => b.percentage - a.percentage).slice(0, 50);
+            localStorage.setItem('quizRanking', JSON.stringify(sorted));
+        }
+
+        function renderRanking() {
+            const ranking = getRanking();
+            rankingBody.innerHTML = '';
+            if (ranking.length === 0) {
+                rankingBody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#ccc;">Nenhum resultado ainda. Seja o primeiro!</td></tr>';
+                return;
+            }
+            const top10 = ranking.slice(0, 10);
+            top10.forEach((entry, index) => {
+                const tr = document.createElement('tr');
+                if (index === 0) tr.style.color = '#feca57';
+                if (index === 1) tr.style.color = '#e0e0e0';
+                if (index === 2) tr.style.color = '#cd7f32';
+                tr.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${escapeHtml(entry.name)}</td>
+                    <td>${entry.score}/${entry.total}</td>
+                    <td>${entry.percentage}%</td>
+                `;
+                rankingBody.appendChild(tr);
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function updateStreakDisplay() {
+            streakCount.textContent = streak;
+        }
+
+        function loadQuestion() {
+            resetOptions();
+            const q = currentQuestions[currentIndex];
+            questionNumber.textContent = `Pergunta ${currentIndex + 1} de ${currentQuestions.length}`;
+            questionText.textContent = q.question;
+            
+            const progress = (currentIndex / currentQuestions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            const optionIndices = shuffle([0, 1, 2, 3, 4]);
+            optionIndices.forEach((originalIndex) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.classList.add('option');
+                optionDiv.textContent = q.options[originalIndex];
+                optionDiv.dataset.originalIndex = originalIndex;
+                optionDiv.addEventListener('click', () => selectOption(optionDiv, originalIndex));
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            nextBtn.style.display = 'none';
+            selectedOption = null;
+            updateStreakDisplay();
+        }
+
+        function resetOptions() {
+            optionsContainer.innerHTML = '';
+        }
+
+        function selectOption(optionDiv, originalIndex) {
+            if (selectedOption !== null) return;
+            selectedOption = originalIndex;
+
+            const allOptions = document.querySelectorAll('.option');
+            allOptions.forEach(opt => opt.classList.add('disabled'));
+            optionDiv.classList.add('selected');
+
+            const q = currentQuestions[currentIndex];
+            if (originalIndex === q.answer) {
+                score++;
+                streak++;
+                if (streak > maxStreak) maxStreak = streak;
+                optionDiv.classList.add('correct');
+                spawnConfetti();
+            } else {
+                streak = 0;
+                optionDiv.classList.add('wrong');
+                allOptions.forEach(opt => {
+                    if (parseInt(opt.dataset.originalIndex) === q.answer) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+
+            updateStreakDisplay();
+            nextBtn.style.display = 'block';
+        }
+
+        function finishQuiz() {
+            const percentage = Math.round((score / currentQuestions.length) * 100);
+            
+            saveRanking(playerName, score, currentQuestions.length, percentage);
+            
+            scoreCircle.textContent = `${percentage}%`;
+            if (percentage >= 80) {
+                scoreCircle.classList.add('high');
+                spawnConfetti();
+            } else {
+                scoreCircle.classList.remove('high');
+            }
+            scoreText.textContent = `Você acertou ${score} de ${currentQuestions.length} perguntas (${percentage}%).`;
+            
+            const ranking = getRanking();
+            const totalScores = ranking.reduce((acc, r) => acc + r.percentage, 0);
+            const average = totalScores / ranking.length;
+            averageText.textContent = `Média geral: ${average.toFixed(1)}% • ${ranking.length} tentativa(s) • Maior sequência: ${maxStreak} acertos.`;
+            
+            renderRanking();
+            showScreen(resultScreen);
+        }
+
+        // ========== EVENTOS ==========
+        nameSubmitBtn.addEventListener('click', () => {
+            const name = playerNameInput.value.trim();
+            if (name.length < 2) {
+                alert('Digite um nome com pelo menos 2 caracteres.');
+                return;
+            }
+            playerName = name;
+            greetingName.textContent = playerName;
+            showScreen(menuScreen);
+            renderRanking();
+        });
+
+        playerNameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                nameSubmitBtn.click();
+            }
+        });
+
+        startBtn.addEventListener('click', () => {
+            currentQuestions = shuffle(questions);
+            currentIndex = 0;
+            score = 0;
+            streak = 0;
+            maxStreak = 0;
+            showScreen(quizScreen);
+            loadQuestion();
+        });
+
+        nextBtn.addEventListener('click', () => {
+            currentIndex++;
+            if (currentIndex < currentQuestions.length) {
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        });
+
+        restartBtn.addEventListener('click', () => {
+            startBtn.click();
+        });
+
+        backMenuBtn.addEventListener('click', () => {
+            showScreen(menuScreen);
+        });
+
+        showRankingBtn.addEventListener('click', () => {
+            renderRanking();
+            scoreCircle.textContent = '🏆';
+            scoreCircle.classList.remove('high');
+            scoreText.textContent = `Ranking global de todos os jogadores.`;
+            averageText.textContent = `${getRanking().length} tentativa(s) registrada(s).`;
+            showScreen(resultScreen);
+        });
+
+        // ========== INICIALIZAÇÃO ==========
+        showScreen(nameScreen);
+    </script>
+</body>
+</html>
